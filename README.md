@@ -206,7 +206,7 @@ Due to the character limitation on OpenReview, we provide our detailed responses
 
 ### Q4: Include Base Model and Expert Model Evaluations in Table 2
 
-Done. We have added the following reference rows to the updated Table 2: (a) base model scores, (b) individual domain specialist scores, and (c) a data-matched dense baseline. See [**Table R1**](#table-r1-expanded-evaluation-of-upcycling-methods-qwen3-17b-base) and [**Table R2**](#table-r2-expanded-evaluation-of-upcycling-methods-llama32-1b) for the full results.
+We have added the following reference rows to the updated Table 2: (a) base model scores, (b) individual domain specialist scores, and (c) a data-matched dense baseline. See [**Table R1**](#table-r1-expanded-evaluation-of-upcycling-methods-qwen3-17b-base) and [**Table R2**](#table-r2-expanded-evaluation-of-upcycling-methods-llama32-1b) for the full results.
 
 ### Q5: More Benchmarks (Math, Code, Science, Harder Knowledge)
 
