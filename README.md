@@ -197,3 +197,64 @@ Number of shots and evaluation format for each benchmark.
 | BBH | Generative | 3-shot |
 
 All evaluations use the LM Evaluation Harness (Gao et al., 2024) with greedy decoding (temperature=0) for generative tasks and likelihood-based scoring for multiple-choice tasks.
+
+---
+
+## Responses to Reviewer qvor (Q4–Q12)
+
+Due to the character limitation on OpenReview, we provide our detailed responses to Reviewer qvor's Q4–Q12 here.
+
+### Q4: Include Base Model and Expert Model Evaluations in Table 2
+
+Done. We have added the following reference rows to the updated Table 2: (a) base model scores, (b) individual domain specialist scores, and (c) a data-matched dense baseline. See [**Table R1**](#table-r1-expanded-evaluation-of-upcycling-methods-qwen3-17b-base) and [**Table R2**](#table-r2-expanded-evaluation-of-upcycling-methods-llama32-1b) for the full results.
+
+### Q5: More Benchmarks (Math, Code, Science, Harder Knowledge)
+
+We have expanded the evaluation suite for all Table 2 methods to include:
+- **Math**: GSM8K, MATH
+- **Code**: HumanEval, MBPP
+- **Hard knowledge/reasoning**: GPQA, BBH
+
+Results for all methods are reported in [**Table R1, Part B**](#r1-part-b-reasoning-code-and-hard-knowledge-benchmarks) and [**Table R2, Part B**](#r2-part-b-reasoning-code-and-hard-knowledge-benchmarks). We believe the expanded evaluation (now covering 15 benchmarks across general knowledge, math, code, science, and commonsense) provides comprehensive evidence for DivMoE's effectiveness.
+
+### Q6: Are Baselines Compute-Matched?
+
+Yes. A detailed compute comparison is provided in [**Table R9**](#table-r9-compute-budget-comparison). All baselines use 500B tokens of CPT on OLMoE-mix. DivMoE and BTX both use 540B total tokens (8% more), with the additional 40B tokens consumed by domain specialist training using only dense-model compute (substantially cheaper per token than MoE training).
+
+### Q7: Data-Matched Dense Baseline
+
+We have added a data-matched dense baseline: Qwen3-1.7B continually pre-trained on the same total token budget (540B tokens: 500B OLMoE-mix + 40B DivReasoning domain data) without MoE conversion. Results are included in [**Table R1**](#table-r1-expanded-evaluation-of-upcycling-methods-qwen3-17b-base) and [**Table R2**](#table-r2-expanded-evaluation-of-upcycling-methods-llama32-1b) as "Dense Baseline (same data)."
+
+### Q8: Number of Shots Per Benchmark
+
+We have documented the evaluation configuration for all benchmarks in [**Table R10**](#table-r10-evaluation-configuration), including the number of shots and evaluation format for each benchmark.
+
+### Q9: "BTM" → "BTX" Naming
+
+We apologize for the confusion. We have corrected "BTM" to "BTX" throughout the revised manuscript to avoid ambiguity with Branch-Train-Merge (Li et al., 2022).
+
+### Q10: Why Construct DivReasoning? Where Is It?
+
+DivReasoning extends Llama-Nemotron-Post-Training in two specific ways:
+
+1. **Multi-teacher response generation**: The original dataset contains single-model responses. DivReasoning generates candidate responses from two complementary teachers (DeepSeek-R1 and Qwen3-32B) and selects the best via quality-aware criteria (Eq. 11 in the paper).
+2. **Domain partitioning**: DivReasoning explicitly partitions data into four domain subsets needed for DivMoE's specialist training (Stage 1).
+
+The dataset is described in Section 4.1 and summarized in Table 1. **We will release the full DivReasoning dataset publicly upon acceptance**, including all domain partitions and response metadata.
+
+### Q11: DivMoE's Novelty Claim Over BTX
+
+We agree our phrasing was imprecise and have revised it. Both BTX and DivMoE derive experts from domain-specialized models. DivMoE's specific contributions beyond BTX are:
+
+|  | BTX | DivMoE |
+| :--- | :--- | :--- |
+| Expert granularity | Coarse-grained (1 expert = 1 specialist) | **Fine-grained** (each specialist → m sub-experts) |
+| Routing mechanism | Standard top-k | **Diversity-constrained** (cross-domain guarantee) |
+| Domain adaptation | CPT on domain data | Domain-adaptive pre-training on curated data |
+| Expert construction | Direct copy of FFN | Vertical slicing with magnitude correction |
+
+We have revised the manuscript to accurately position DivMoE as extending BTX with fine-grained expert construction and diversity-constrained routing, rather than claiming the domain-specialization concept itself as novel.
+
+### Q12: Has Load-Balancing Coefficient Been Tuned for Sparse Upcycling?
+
+Yes. We experimented with auxiliary loss coefficient α ∈ {0.001, 0.01, 0.05, 0.1} for Sparse Upcycling. Results are reported in [**Table R7**](#table-r7-load-balancing-coefficient-analysis). This reveals a fundamental trade-off in loss-based approaches: increasing the auxiliary loss coefficient improves routing entropy (reducing collapse) but degrades downstream performance, because the balancing gradient conflicts with the task gradient. DivMoE's diversity-constrained routing avoids this trade-off entirely—it provides a hard structural guarantee against same-domain co-activation without penalizing the training objective.
